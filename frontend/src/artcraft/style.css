@@ -45,3 +45,6 @@ html, body, #root { height: 100%; }
 .artcraft-templates { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); }
 .artcraft-templates button { display: grid; gap: .5rem; justify-items: center; padding: .75rem; }
 .artcraft-templates img { width: 100%; height: 9rem; object-fit: contain; }
+.artcraft-new-design { display: flex; flex-wrap: wrap; align-items: end; gap: .75rem; }
+.artcraft-new-design label { display: grid; gap: .35rem; }
+.artcraft-new-design select { font: inherit; padding: .4rem; }

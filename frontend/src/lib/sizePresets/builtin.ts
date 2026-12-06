@@ -90,6 +90,18 @@ export const BUILTIN_PRESET_TREE: PresetTree = {
                     bleed: '3 mm',
                   },
                 },
+                {
+                  slug: 'paper-a2',
+                  label: 'A2',
+                  width: 420,
+                  height: 594,
+                  unit: 'mm',
+                  icon: 'rectangle-vertical',
+                  tags: ['1:1.414'],
+                  meta: {
+                    bleed: '3 mm',
+                  },
+                },
               ],
             },
             {

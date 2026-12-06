@@ -3,7 +3,9 @@ import nunito from '@fontsource-variable/nunito/files/nunito-latin-wght-normal.w
 import nunitoItalic from '@fontsource-variable/nunito/files/nunito-latin-wght-italic.woff2?url'
 import fraunces from '@fontsource-variable/fraunces/files/fraunces-latin-wght-normal.woff2?url'
 import frauncesItalic from '@fontsource-variable/fraunces/files/fraunces-latin-wght-italic.woff2?url'
-import { createTemplatesService } from '@/lib/templates/starterCatalog'
+import type { LocalRepository } from '@/lib/local'
+import { artcraftTemplates } from './templates'
+import { templateFonts } from './templateFonts'
 import type { EditorServices } from '@/types/adapter'
 import type { ElementItem, ElementPack, FontCategory, FontFamily, Page } from '@/types/api'
 
@@ -22,6 +24,7 @@ const fonts = [
   font('Inter', 'sans-serif', inter),
   font('Nunito', 'sans-serif', nunito, nunitoItalic),
   font('Fraunces', 'serif', fraunces, frauncesItalic),
+  ...templateFonts,
 ]
 
 const glyphs = {
@@ -47,19 +50,21 @@ const icons: ElementItem[] = Object.entries(glyphs).map(([name, path]) => ({
 const matches = (value: string, q?: string) => !q || value.toLowerCase().includes(q.trim().toLowerCase())
 const all = <T,>(results: T[]): Page<T> => ({ results, count: results.length, next: null, previous: null })
 
-export const catalog: Pick<EditorServices, 'fonts' | 'elements' | 'templates'> = {
-  fonts: {
-    async list(q) {
-      return all(fonts.filter(f => matches(f.family, q.q)
-        && (!q.category || q.category === f.category) && (!q.script || f.scripts.includes(q.script))))
+export function createCatalog(repo: LocalRepository): Pick<EditorServices, 'fonts' | 'elements' | 'templates'> {
+  return {
+    fonts: {
+      async list(q) {
+        return all(fonts.filter(f => matches(f.family, q.q)
+          && (!q.category || q.category === f.category) && (!q.script || f.scripts.includes(q.script))))
+      },
     },
-  },
-  elements: {
-    async packs() { return [pack] },
-    async list(q) {
-      return all(icons.filter(i => matches(i.name, q.q) && (!q.pack || q.pack === pack.slug)
-        && (!q.kind || q.kind === i.kind) && (!q.style || q.style === i.style)))
+    elements: {
+      async packs() { return [pack] },
+      async list(q) {
+        return all(icons.filter(i => matches(i.name, q.q) && (!q.pack || q.pack === pack.slug)
+          && (!q.kind || q.kind === i.kind) && (!q.style || q.style === i.style)))
+      },
     },
-  },
-  templates: createTemplatesService({ sans: 'Nunito, sans-serif', serif: 'Fraunces, serif' }),
+    templates: artcraftTemplates(repo),
+  }
 }
