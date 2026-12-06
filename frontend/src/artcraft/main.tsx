@@ -10,7 +10,8 @@ import { exportLocalProject, importLocalProject } from '@/lib/local/projectArchi
 import { hasUnsavedChanges } from '@/lib/useUnsavedGuard'
 import type { EditorHandle, SaveState } from '@/types/adapter'
 import type { TemplateSummary } from '@/types/api'
-import { catalog } from './catalog'
+import { createCatalog } from './catalog'
+import { printSizes } from './templates'
 import '@/styles/tokens.css'
 import '@/styles/global.css'
 import './style.css'
@@ -32,9 +33,10 @@ function Credit() {
   )
 }
 
-function ProjectEditor({ design, repo, editorRef, save, onState }: {
+function ProjectEditor({ design, repo, catalog, editorRef, save, onState }: {
   design: LocalDesign
   repo: LocalRepository
+  catalog: ReturnType<typeof createCatalog>
   editorRef: React.RefObject<EditorHandle | null>
   save: () => Promise<void>
   onState: (state: SaveState) => void
@@ -48,13 +50,15 @@ function ProjectEditor({ design, repo, editorRef, save, onState }: {
       ensureSignedIn: async () => false, onMigrated: () => {},
     }),
     saveProject: () => saveRef.current(),
-  }), [design.id, repo])
+  }), [design.id, repo, catalog])
 
   return <LazyEditor editorRef={editorRef} document={design.document} meta={meta} adapter={adapter} onSaveStateChange={onState} />
 }
 
 function ArtCraftEditor({ repo }: { repo: LocalRepository }) {
   const editor = useRef<EditorHandle>(null)
+  const catalog = useMemo(() => createCatalog(repo), [repo])
+  const [paperId, setPaperId] = useState('')
   const [design, setDesign] = useState<LocalDesign | null>(null)
   const [drafts, setDrafts] = useState<LocalDesignSummary[]>([])
   const [templates, setTemplates] = useState<TemplateSummary[]>([])
@@ -152,7 +156,7 @@ function ArtCraftEditor({ repo }: { repo: LocalRepository }) {
   useEffect(() => {
     void repo.ready().then(mode => setMemory(mode === 'memory'))
     void catalog.templates.list({}).then(page => setTemplates(page.results))
-  }, [repo])
+  }, [repo, catalog])
 
   useEffect(() => {
     if (!design) void repo.listDesigns().then(setDrafts).catch(() => setError('Kunne ikke lese lokale utkast.'))
@@ -193,19 +197,30 @@ function ArtCraftEditor({ repo }: { repo: LocalRepository }) {
       {error && <p className="artcraft-error" role="alert">{error}</p>}
       {memory && <p className="artcraft-error" role="alert">Nettleseren kan bare holde utkastet i denne fanen. Lagre i Filer eller last ned prosjektet før du lukker fanen.</p>}
       <main className={design ? "artcraft-workspace editing" : "artcraft-workspace"}>
-        {design ? <ProjectEditor key={design.id} repo={repo} design={design} editorRef={editor} save={() => save(false)} onState={onState} /> : (
+        {design ? <ProjectEditor key={design.id} repo={repo} design={design} catalog={catalog} editorRef={editor} save={() => save(false)} onState={onState} /> : (
           <div className="artcraft-start">
             <h1>Doory</h1>
-            <button type="button" disabled={busy} onClick={() => void select(() => repo.createDesign({
-              title: 'Nytt design', document: createBlankDocument(1080, 1080),
-            }))}>Nytt design</button>
+            <div className="artcraft-new-design">
+              <label>Format <select value={paperId} disabled={busy} onChange={event => setPaperId(event.target.value)}>
+                <option value="">Kvadrat · 1080 × 1080 px</option>
+                {printSizes.map(size => <option key={size.id} value={size.id}>
+                  {size.id.replace('paper-', '').toUpperCase()} · {size.sourceWidth} × {size.sourceHeight} mm
+                </option>)}
+              </select></label>
+              <button type="button" disabled={busy} onClick={() => void select(() => {
+                const size = printSizes.find(preset => preset.id === paperId)
+                const document = size ? createBlankDocument(size.width, size.height, { unit: size.unit, presetId: size.id })
+                  : createBlankDocument(1080, 1080)
+                return repo.createDesign({ title: 'Nytt design', document })
+              })}>Nytt design</button>
+            </div>
             <h2>Maler</h2>
             <div className="artcraft-templates">
               {templates.map(template => <button type="button" key={template.id} disabled={busy} onClick={() => void select(async () => {
                 const detail = await catalog.templates.get(template.slug)
                 return repo.createDesign({ title: detail.title, document: detail.document })
               })}>
-                {template.thumbnail_url && <img alt="" src={template.thumbnail_url} />}
+                {template.thumbnail_url && <img alt="" loading="lazy" src={template.thumbnail_url} />}
                 {template.title}
               </button>)}
             </div>

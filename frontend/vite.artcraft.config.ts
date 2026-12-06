@@ -2,10 +2,12 @@ import { copyFileSync, mkdirSync, renameSync } from 'node:fs'
 import { fileURLToPath, URL } from 'node:url'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
+import project from './package.json'
 
 const here = (file: string) => fileURLToPath(new URL(file, import.meta.url))
 const output = here('./dist-artcraft')
-const fonts = ['inter', 'nunito', 'fraunces']
+const fonts = ['inter', 'nunito', 'fraunces'].map(name => '@fontsource-variable/' + name)
+fonts.push(...Object.keys(project.dependencies).filter(name => name.startsWith('@fontsource/')))
 
 export default defineConfig({
   base: '/artcraft/apps/doory/',
@@ -24,7 +26,7 @@ export default defineConfig({
           copyFileSync(here(`../licenses/${name}`), `${output}/licenses/${name}`)
         }
         for (const name of fonts) {
-          copyFileSync(here(`./node_modules/@fontsource-variable/${name}/LICENSE`), `${output}/licenses/${name}-OFL.txt`)
+          copyFileSync(here(`./node_modules/${name}/LICENSE`), `${output}/licenses/${name.split('/').at(-1)}-OFL.txt`)
         }
       },
     },
