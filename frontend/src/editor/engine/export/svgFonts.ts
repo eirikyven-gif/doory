@@ -17,14 +17,16 @@ export async function embedFontFaces(svg: string, objects: DocObject[], lookup: 
     const entry = await lookup(use.family)
     if (!entry) continue
     for (const v of entry.variants) {
-      const key = `${v.url}`
+      const key = `${entry.family}|${v.style}|${v.url}`
       if (seen.has(key)) continue
       seen.add(key)
       try {
         const res = await fetch(v.url, { credentials: 'same-origin' })
         if (!res.ok) continue
         const data = await blobToDataUrl(await res.blob())
-        rules.push(`@font-face{font-family:"${entry.family}";font-weight:${v.weight};font-style:${v.style};src:url(${data});}`)
+        const weights = entry.variants.filter(face => face.url === v.url && face.style === v.style).map(face => face.weight)
+        const weight = entry.is_variable && weights.length > 1 ? `${Math.min(...weights)} ${Math.max(...weights)}` : String(v.weight)
+        rules.push(`@font-face{font-family:"${entry.family}";font-weight:${weight};font-style:${v.style};src:url(${data});}`)
       } catch {
         /* an unreachable font file only costs fidelity, not the export */
       }

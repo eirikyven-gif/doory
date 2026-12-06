@@ -25,10 +25,10 @@ export interface NewLocalAssetInput {
 type StoreOpener = () => Promise<{ store: LocalStore; mode: StorageMode }>
 
 /** Default opener: IndexedDB when it works, otherwise an in-memory store (flagged as non-persistent). */
-export async function openBrowserStore(): Promise<{ store: LocalStore; mode: StorageMode }> {
+export async function openBrowserStore(name?: string): Promise<{ store: LocalStore; mode: StorageMode }> {
   try {
     if (typeof indexedDB === 'undefined') throw new Error('IndexedDB unavailable')
-    const db = await openDatabase()
+    const db = await openDatabase(indexedDB, name)
     return { store: createIndexedDbStore(db), mode: 'indexeddb' }
   } catch {
     return { store: createMemoryStore(), mode: 'memory' }
@@ -46,7 +46,7 @@ export class LocalRepository {
   private readonly objectUrls = new Map<string, string>()
   private unloadHooked = false
 
-  constructor(private readonly openStore: StoreOpener = openBrowserStore) {}
+  constructor(private readonly openStore: StoreOpener = () => openBrowserStore()) {}
 
   private async store(): Promise<LocalStore> {
     this.storePromise ??= this.openStore().then((opened) => {

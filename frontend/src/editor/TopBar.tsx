@@ -124,7 +124,7 @@ function ShareMenu({ onPresent }: { onPresent: () => void }) {
   const anchor = useRef<HTMLButtonElement>(null)
   // The account dialog may take a moment to load; a second pick of "Share with people" meanwhile is ignored.
   const sharing = useRef(false)
-  const canShare = !readOnly && (mode === 'guest' || !!editor.adapter.services.sharing)
+  const canShare = !readOnly && ((mode === 'guest' && import.meta.env.MODE !== 'artcraft') || !!editor.adapter.services.sharing)
 
   const quick = useCallback(
     async (choice: ExportChoice): Promise<void> => {
@@ -163,7 +163,7 @@ function ShareMenu({ onPresent }: { onPresent: () => void }) {
     })
   }
 
-  const presentNotes = commands.get('file.presentNotes')
+  const presentNotes = import.meta.env.MODE === 'artcraft' ? undefined : commands.get('file.presentNotes')
   const usable = (id: string): boolean => formats.some((f) => f.id === id && (!f.available || f.available(editor)))
   const preset = open ? designPreset(editor) : null
   const suggested = preset ? suggestionFor(editor, preset) : null
@@ -287,8 +287,7 @@ export function TopBar({ start, end, onTitle, onPresent }: TopBarProps) {
     : [
         cmd('file.rename'),
         cmd('file.resize'),
-        cmd('file.bulkCreate'),
-        cmd('file.history'),
+        ...(import.meta.env.MODE === 'artcraft' ? [] : [cmd('file.bulkCreate'), cmd('file.history')]),
         cmd('file.save'),
         { id: 'f1', separator: true },
         cmd('page.add', t.menu.newPage),

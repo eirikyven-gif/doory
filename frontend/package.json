@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "build:artcraft": "tsc -b && vite build --mode artcraft --config vite.artcraft.config.ts",
     "build": "tsc -b && vite build",
     "bundle:report": "node scripts/bundleReport.mjs",
     "bundle:check": "node scripts/bundleReport.mjs --check",

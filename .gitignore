@@ -31,3 +31,5 @@ frontend/test-results/
 .vscode/
 .DS_Store
 *.log
+
+frontend/dist-artcraft/

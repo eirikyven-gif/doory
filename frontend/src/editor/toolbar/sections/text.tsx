@@ -68,7 +68,7 @@ function WeightTool({ family, weight, italic, entry, onDownloaded }: { family: s
   const [error, setError] = useState('')
   useEffect(() => {
     let cancelled = false
-    if (entry?.is_user_font) return
+    if (import.meta.env.MODE === 'artcraft' || entry?.is_user_font) return
     if (family) void fontsApi.weights(family).then((result) => {
       if (!cancelled) setRemote({ family, ...result })
     }).catch(() => {
