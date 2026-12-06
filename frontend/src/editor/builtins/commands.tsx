@@ -73,7 +73,7 @@ export function registerBuiltinCommands(): void {
   nudge('move.upBig', 'Shift+ArrowUp', 0, -10)
   nudge('move.downBig', 'Shift+ArrowDown', 0, 10)
 
-  registerCommand(writableMetadata({ id: 'file.save', get label() { return t.cmd.fileSave }, shortcut: 'Mod+S', get group() { return t.cmdGroup.file }, icon: <Save size={18} />, whileEditing: true, run: (e) => e.persistence.saveNow() }))
+  registerCommand(writableMetadata({ id: 'file.save', get label() { return t.cmd.fileSave }, shortcut: 'Mod+S', get group() { return t.cmdGroup.file }, icon: <Save size={18} />, whileEditing: true, run: (e) => e.adapter.saveProject?.() ?? e.persistence.saveNow() }))
   registerCommand(writableMetadata({ id: 'file.download', get label() { return t.cmd.fileDownload }, shortcut: 'Mod+Shift+D', get group() { return t.cmdGroup.file }, icon: <Download size={18} />, run: (e) => e.openDialog('download') }))
   registerCommand(writableMetadata({
     id: 'file.exportProject',

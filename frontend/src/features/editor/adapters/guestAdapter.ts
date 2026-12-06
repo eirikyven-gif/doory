@@ -1,5 +1,5 @@
 import { localRepository, type LocalRepository } from '@/lib/local'
-import type { AccountReason, AssetRef, EditorAdapter, SaveInput } from '@/types/adapter'
+import type { AccountReason, AssetRef, EditorAdapter, EditorServices, SaveInput } from '@/types/adapter'
 import type { Asset } from '@/types/api'
 import { MigrationError } from './errors'
 import { readImageInfo, UnsupportedImageError } from './images'
@@ -21,6 +21,7 @@ export interface GuestAdapterOptions {
   onMigrationError?(error: Error, retry: () => Promise<boolean>): void
   maxUploadBytes?: number
   repository?: LocalRepository
+  catalog?: Pick<EditorServices, 'fonts' | 'elements' | 'templates'>
 }
 
 const DEFAULT_MAX_UPLOAD = 10 * 1024 * 1024
@@ -105,7 +106,7 @@ export function createGuestAdapter(options: GuestAdapterOptions): EditorAdapter 
       return exportLocalProject(options.localId, repo)
     },
     services: {
-      ...createPublicServices(),
+      ...(options.catalog ?? createPublicServices()),
       assets: {
         async list(query) {
           const needle = query.q?.toLowerCase()

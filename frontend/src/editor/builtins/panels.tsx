@@ -36,9 +36,13 @@ export function registerBuiltinPanels(): void {
   registerPanel(writableMetadata({ id: 'shapes', get label() { return t.rail.shapes }, icon: icon(Shapes), order: 20, placement: 'drawer', component: ShapesDrawer, requires: editable }))
   registerPanel(writableMetadata({ id: 'elements', get label() { return t.rail.elements }, get title() { return t.stickers.title }, icon: icon(Sticker), order: 30, placement: 'sidebar', component: StickerPanel, requires: editable }))
   registerPanel(writableMetadata({ id: 'image', get label() { return t.rail.image }, icon: icon(Images), order: 40, placement: 'drawer', component: ImageDrawer, requires: editable }))
-  registerPanel(writableMetadata({ id: 'videos', get label() { return t.rail.videos }, icon: icon(Clapperboard), order: 45, placement: 'drawer', component: VideosPanel, preload: VideosPanel.preload, requires: editable }))
+  if (import.meta.env.MODE !== 'artcraft') {
+    registerPanel(writableMetadata({ id: 'videos', get label() { return t.rail.videos }, icon: icon(Clapperboard), order: 45, placement: 'drawer', component: VideosPanel, preload: VideosPanel.preload, requires: editable }))
+  }
   registerPanel(writableMetadata({ id: 'background', get label() { return t.rail.background }, icon: icon(PaintBucket), order: 60, placement: 'drawer', component: BackgroundPanel, requires: editable }))
-  registerPanel(writableMetadata({ id: 'brand', get label() { return t.rail.brand }, icon: icon(Palette), order: 70, placement: 'sidebar', component: BrandPanel, preload: BrandPanel.preload, requires: ({ state }) => !state.readOnly && state.mode !== 'shared-edit' }))
+  if (import.meta.env.MODE !== 'artcraft') {
+    registerPanel(writableMetadata({ id: 'brand', get label() { return t.rail.brand }, icon: icon(Palette), order: 70, placement: 'sidebar', component: BrandPanel, preload: BrandPanel.preload, requires: ({ state }) => !state.readOnly && state.mode !== 'shared-edit' }))
+  }
   registerPanel(writableMetadata({ id: 'animate', get label() { return t.rail.animate }, get title() { return t.animation.panel.title }, icon: icon(Sparkles), order: 75, placement: 'sidebar', component: AnimatePanel, preload: AnimatePanel.preload, requires: editable }))
   registerPanel(writableMetadata({ id: 'audio', get label() { return t.rail.audio }, get title() { return t.audio.title }, icon: icon(Music), order: 76, placement: 'sidebar', component: AudioPanel, preload: AudioPanel.preload, readOnly: true }))
   registerPanel(writableMetadata({ id: 'layers', get label() { return t.rail.layers }, icon: icon(Layers), order: 80, placement: 'sidebar', component: LayersPanel, readOnly: true }))

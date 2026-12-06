@@ -277,6 +277,8 @@ export interface RealtimeConnection {
 
 export interface EditorAdapter {
   save(input: SaveInput): Promise<SaveResult>
+  /** Optional host action for the editor’s Save command. Autosave still calls save(). */
+  saveProject?: () => Promise<void>
   /**
    * Guest pressed Save / Share / etc. Resolve `true` once the user is signed in AND the design now lives
    * in their account (the shell then navigates to /design/:id). `getSnapshot` returns the freshest state.

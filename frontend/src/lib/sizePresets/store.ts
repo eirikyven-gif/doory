@@ -24,6 +24,7 @@ export function getSizePresets(): SizePresetCatalogue {
 
 /** Loads the server's catalogue once per page load; always resolves, with the built-in catalogue on any failure. */
 export function loadSizePresets(): Promise<SizePresetCatalogue> {
+  if (import.meta.env.MODE === 'artcraft') return Promise.resolve(current)
   request ??= http
     .get<unknown>('/size-presets/')
     .then((tree) => {

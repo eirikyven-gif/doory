@@ -44,11 +44,11 @@ function transactionDone(tx: IDBTransaction): Promise<void> {
   })
 }
 
-export function openDatabase(factory: IDBFactory = indexedDB): Promise<IDBDatabase> {
+export function openDatabase(factory: IDBFactory = indexedDB, name = DB_NAME): Promise<IDBDatabase> {
   return new Promise<IDBDatabase>((resolve, reject) => {
     let opening: IDBOpenDBRequest
     try {
-      opening = factory.open(DB_NAME, DB_VERSION)
+      opening = factory.open(name, DB_VERSION)
     } catch (error) {
       reject(error)
       return
