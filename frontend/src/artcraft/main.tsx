@@ -6,6 +6,7 @@ import { createGuestAdapter } from '@/features/editor/adapters/guestAdapter'
 import { LazyEditor } from '@/features/editor/LazyEditor'
 import { createBlankDocument } from '@/lib/document'
 import { LocalRepository, openBrowserStore, type LocalDesign, type LocalDesignSummary } from '@/lib/local'
+import { exportLocalProject, importLocalProject } from '@/lib/local/projectArchive'
 import { hasUnsavedChanges } from '@/lib/useUnsavedGuard'
 import type { EditorHandle, SaveState } from '@/types/adapter'
 import type { TemplateSummary } from '@/types/api'
@@ -97,7 +98,6 @@ function ArtCraftEditor({ repo }: { repo: LocalRepository }) {
     if (!design || !editor.current) return
     await run(async () => {
       await flush()
-      const { exportLocalProject } = await import('@/lib/local/projectArchive')
       const snapshot = editor.current?.getDocument()
       const generation = localChanges.current
       const project = await exportLocalProject(design.id, repo)
@@ -128,7 +128,6 @@ function ArtCraftEditor({ repo }: { repo: LocalRepository }) {
       await run(async () => {
         try {
           await flush()
-          const { importLocalProject } = await import('@/lib/local/projectArchive')
           const opened = await importLocalProject(new Blob([message.bytes]), repo)
           setDesign(opened)
           post('dirty', { dirty: memory })
@@ -182,10 +181,7 @@ function ArtCraftEditor({ repo }: { repo: LocalRepository }) {
           Importer .doory <input aria-label="Importer .doory" type="file" accept=".doory" disabled={busy} onChange={event => {
             const file = event.currentTarget.files?.[0]
             event.currentTarget.value = ''
-            if (file) void select(async () => {
-              const { importLocalProject } = await import('@/lib/local/projectArchive')
-              return importLocalProject(file, repo)
-            })
+            if (file) void select(() => importLocalProject(file, repo))
           }} />
         </label>
         {design && <>

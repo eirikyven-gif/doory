@@ -1,3 +1,4 @@
+import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { collectLocalAssetIds, newId, rewriteLocalAssetSrcs } from '@/lib/document'
 import type { DoryDocument } from '@/types/document'
 import { localRepository, type LocalRepository } from './repository'
@@ -156,7 +157,6 @@ export async function exportLocalProject(localId: string, repository: LocalRepos
     }),
   }
 
-  const { strToU8, zipSync } = await import('fflate')
   const entries: Record<string, Uint8Array | [Uint8Array, { level: 0 | 6 }]> = {
     [MANIFEST]: [strToU8(JSON.stringify(manifest, null, 2)), { level: 6 }],
   }
@@ -169,7 +169,6 @@ export async function exportLocalProject(localId: string, repository: LocalRepos
 export async function importLocalProject(file: Blob, repository: LocalRepository = localRepository) {
   if (file.size > MAX_PROJECT_BYTES) throw new ProjectArchiveError('This project backup is too large to open in the browser.')
   const bytes = await readBytes(file)
-  const { strFromU8, unzipSync } = await import('fflate')
   let entryCount = 0
   let expandedBytes = 0
   let entries: Record<string, Uint8Array>
